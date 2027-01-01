@@ -5,7 +5,11 @@ Das ist mein erstes vibe-coded Projekt, für mich zum üben aber auch weil ich d
 
 🚀 Features
 
-Visuelle Beetplanung (Pflanzen platzieren & bearbeiten)
+Visuelle Beetplanung: Pflanzen aus der Liste ins Beet ziehen (Maus, Touch, Tastatur), verschieben und vergrößern
+
+Vorschläge passend zum Monat: „Aussaat im …“, Aussaat- und Erntezeitraum werden automatisch vorgeschlagen
+
+Rückgängig statt Nachfrage-Dialogen, Beispielbeet zum Ausprobieren, Monat für Monat abspielen
 
 Pflanzendaten verwalten (Anbau- & Erntemonate, Platzbedarf, Pflegehinweise)
 
