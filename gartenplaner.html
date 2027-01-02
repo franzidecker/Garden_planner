@@ -4,281 +4,298 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gartenplaner</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,300&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:wght@400;600;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#F2EDE2">
 <style>
 /* ─────────────────────────────────────────────────────────────
-   DESIGN TOKENS
-   Typografie bewusst auf 2 Schriften und 3 Hauptgrößen (s/m/l)
-   begrenzt; xs nur für Mini-Beschriftungen in Kacheln.
+   DESIGN TOKENS — im Stil von Kasimirs Wiese
+   Schriften: Young Serif (Überschriften), Karla (Text),
+   Reenie Beanie (nur kleine handschriftliche Notizen).
+   Größen: s / m / l (+ xs nur für Mini-Beschriftungen in Kacheln).
    ───────────────────────────────────────────────────────────── */
 :root{
-  --soil:#2e1f0e;--soil2:#3d2b14;
-  --paper:#f7f2e8;--paper2:#efe8d6;--paper3:#e3dac3;
-  --ink:#1a1108;--ink2:#5e5036;
-  --green:#3f7a4a;--green-d:#2f5f38;--green-l:#e3f0e5;
-  --amber:#c4813e;--amber2:#e8b870;--red:#a83a3a;
-  --border:#d2c49e;--wood:#8a6a40;--bed:#e6d6b4;
-  --t-saen:#2e7040;--t-pflanzen:#1a5090;--t-pflege:#5a5a5a;--t-ernte:#8a4520;
-  --r:10px;--shadow:0 4px 24px rgba(30,15,0,.13);
-  --fs-xs:.6875rem;--fs-s:.8125rem;--fs-m:.9375rem;--fs-l:1.375rem;
+  --oat:#F2EDE2;--oat2:#E9E2D3;--paper:#FBF9F4;
+  --blush:#E7B9B2;--terra:#C47A5C;--terra-ink:#A55F43;
+  --sage:#A7B59C;--sky:#B7C6D6;--olive:#6E775C;--olive-ink:#5F6750;
+  --ink:#2F2A24;--ink-soft:#5B5246;--bark:#2E211B;
+  --rule:rgba(47,42,36,.24);--rule-strong:rgba(47,42,36,.35);
+  --wood:#8B6B4E;--bed:#E6D9BF;
+  --t-saen:var(--olive-ink);--t-pflanzen:#3F5A78;--t-pflege:var(--ink-soft);--t-ernte:var(--terra-ink);
+  --serif:"Young Serif",Georgia,serif;--sans:Karla,system-ui,sans-serif;--hand:"Reenie Beanie",cursive;
+  --fs-xs:.6875rem;--fs-s:.875rem;--fs-m:1rem;--fs-l:1.5rem;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{font-family:'DM Sans',system-ui,sans-serif;font-size:var(--fs-m);line-height:1.45;background:var(--paper);color:var(--ink);overflow:hidden}
+body{font-family:var(--sans);font-size:var(--fs-m);line-height:1.55;background:var(--oat);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blush);color:var(--bark)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:700;line-height:1.2}
+:focus-visible{outline:2px solid var(--terra-ink);outline-offset:3px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.15;text-wrap:balance}
 h2{font-size:var(--fs-l)}
 h3,h4{font-size:var(--fs-m)}
-.muted{color:var(--ink2)}
+.hand{font-family:var(--hand);font-size:1.5rem;line-height:1;color:var(--terra-ink);font-weight:400}
+.muted{color:var(--ink-soft)}
 .small{font-size:var(--fs-s)}
-.link{background:none;border:0;color:var(--green-d);font-weight:700;text-decoration:underline;padding:0}
-kbd{font-family:inherit;font-size:var(--fs-xs);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper)}
+.link{background:none;border:0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px;padding:0}
+.link:hover{color:var(--terra-ink)}
+kbd{font-family:inherit;font-size:var(--fs-xs);border:1.5px solid var(--rule);border-radius:4px;padding:0 4px;background:var(--paper)}
 
-#app{display:grid;grid-template-rows:56px auto minmax(0,1fr);height:100vh;height:100dvh}
+#app{display:grid;grid-template-rows:64px auto minmax(0,1fr);height:100vh;height:100dvh}
 
-/* HEADER */
-header{grid-row:1;background:var(--soil);color:var(--paper2);display:flex;align-items:center;gap:24px;padding:0 20px;z-index:50;box-shadow:0 2px 16px rgba(0,0,0,.3)}
-.brand{font-family:'Fraunces',serif;font-size:var(--fs-l);font-weight:700;background:none;border:0;color:var(--paper2);white-space:nowrap}
-.brand em{color:var(--amber2);font-style:italic;font-weight:300}
+/* HEADER — hell, mit feiner Linie, Navigation als Pillen */
+header{grid-row:1;background:var(--oat);color:var(--ink);display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:1.5px solid var(--rule);z-index:50}
+.brand{display:flex;align-items:baseline;gap:8px;font-family:var(--serif);font-size:1.375rem;background:none;border:0;color:var(--ink);white-space:nowrap}
+.brand .hand{font-size:1.4rem;transform:rotate(-4deg);display:inline-block}
 nav{display:flex;gap:4px}
-.nav-btn{background:transparent;border:0;color:#d3c6a6;font-size:var(--fs-s);font-weight:600;padding:8px 14px;border-radius:8px;white-space:nowrap}
-.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
-.nav-btn[aria-current="page"]{background:var(--amber);color:#fff}
-.save-ind{margin-left:auto;font-size:var(--fs-s);color:#b9a985;background:none;border:0;white-space:nowrap;cursor:default}
-.save-ind.ok{color:#8fc592}
-.save-ind.error{color:#f0a0a0;cursor:pointer;text-decoration:underline}
+.nav-btn{background:none;border:0;color:var(--ink);font-size:var(--fs-s);font-weight:600;padding:8px 16px;border-radius:999px;white-space:nowrap}
+.nav-btn:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.nav-btn[aria-current="page"]{background:var(--olive-ink);color:#fff;box-shadow:none}
+.save-ind{margin-left:auto;font-size:var(--fs-s);color:var(--ink-soft);background:none;border:0;white-space:nowrap;cursor:default}
+.save-ind.ok{color:var(--olive-ink)}
+.save-ind.error{color:var(--terra-ink);cursor:pointer;text-decoration:underline}
 
-.banner{grid-row:2;background:#fdeaea;color:#7a2020;padding:8px 20px;font-size:var(--fs-s);display:flex;gap:12px;align-items:center;border-bottom:1px solid #f0b8b8}
+.banner{grid-row:2;background:#F6E1DD;color:var(--terra-ink);padding:8px 24px;font-size:var(--fs-s);display:flex;gap:12px;align-items:center;border-bottom:1.5px solid var(--rule)}
 .content{grid-row:3;min-height:0;overflow:hidden}
 
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:8px;border:1.5px solid transparent;font-size:var(--fs-s);font-weight:600;transition:background .15s,border-color .15s;white-space:nowrap}
-.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green-d)}
-.btn-ghost{background:transparent;color:var(--ink2);border-color:var(--border)}.btn-ghost:hover{background:var(--paper3);color:var(--ink)}
-.btn-amber{background:var(--amber);color:#fff}.btn-amber:hover{background:#a96c30}
-.btn-danger-text{background:transparent;color:var(--red);margin-right:auto}.btn-danger-text:hover{background:#fbeaea}
-.btn-sm{padding:5px 10px}
-.icon-btn{background:transparent;border:0;border-radius:6px;padding:6px 8px;opacity:.6;line-height:1}
-.icon-btn:hover,.icon-btn:focus-visible{opacity:1;background:rgba(255,255,255,.12)}
+/* BUTTONS — Pillen wie auf der Website */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.7rem 1.3rem;border-radius:999px;border:0;font:600 var(--fs-s)/1.2 var(--sans);transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap}
+.btn-primary,.btn-amber{background:var(--olive-ink);color:#fff}
+.btn-primary:hover,.btn-amber:hover{background:var(--bark)}
+.btn-ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn-ghost:hover{background:var(--ink);color:var(--oat)}
+.btn-danger-text{background:none;color:var(--terra-ink);margin-right:auto}
+.btn-danger-text:hover{background:#F6E1DD}
+.btn-sm{padding:.5rem 1rem}
+.icon-btn{background:none;border:0;border-radius:999px;padding:6px 8px;opacity:.55;line-height:1}
+.icon-btn:hover,.icon-btn:focus-visible{opacity:1;box-shadow:inset 0 0 0 1.5px var(--rule)}
 
 /* PANELS */
 .panel{display:none;height:100%;min-height:0}
 .panel.active{display:block}
 
 /* ── BEETE ─────────────────────────────────────────────────── */
-#panel-beete.active{display:grid;grid-template-columns:230px minmax(0,1fr)}
-.beet-sidebar{background:var(--soil2);color:var(--paper2);display:flex;flex-direction:column;min-height:0}
-.sidebar-head{padding:14px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.1)}
-.sidebar-head h2{font-size:var(--fs-m)}
-.beet-list{flex:1;overflow-y:auto;padding:8px}
-.bli{display:flex;align-items:center;border-radius:8px;margin-bottom:2px}
-.bli:hover{background:rgba(255,255,255,.06)}
-.bli.active{background:rgba(255,255,255,.14);box-shadow:inset 3px 0 0 var(--amber2)}
-.bli-main{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;display:flex;flex-direction:column}
-.bli-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bli-meta{font-size:var(--fs-s);color:#b9a985}
-.sidebar-empty{color:#b9a985;font-size:var(--fs-s);padding:8px 10px}
+#panel-beete.active{display:grid;grid-template-columns:240px minmax(0,1fr)}
+.beet-sidebar{background:var(--oat2);color:var(--ink);display:flex;flex-direction:column;min-height:0;border-right:1.5px solid var(--rule)}
+.sidebar-head{padding:16px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sidebar-head h2{font-size:1.125rem}
+.beet-list{flex:1;overflow-y:auto;padding:4px 10px 10px}
+.bli{display:flex;align-items:center;border-radius:14px;margin-bottom:4px}
+.bli:hover{background:rgba(255,255,255,.45)}
+.bli.active{background:var(--olive-ink);color:#fff}
+.bli.active .bli-meta{color:rgba(255,255,255,.8)}
+.bli.active .icon-btn{filter:grayscale(1) brightness(3)}
+.bli-main{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;display:flex;flex-direction:column}
+.bli-name{font-family:var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bli-meta{font-size:var(--fs-s);color:var(--ink-soft)}
+.sidebar-empty{color:var(--ink-soft);font-size:var(--fs-s);padding:8px 12px}
 
 .beet-main{display:flex;flex-direction:column;min-width:0;min-height:0}
 
-/* Willkommen / Startseite */
-.welcome{margin:auto;max-width:540px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;overflow-y:auto}
-.welcome-icon{font-size:3rem;line-height:1}
-.steps{list-style:none;counter-reset:s;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
-.steps li{counter-increment:s;display:flex;gap:12px;align-items:center;background:var(--paper2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px}
-.steps li::before{content:counter(s);flex:0 0 24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:var(--fs-s);display:grid;place-items:center}
-.welcome-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+/* Startseite */
+.welcome{margin:auto;max-width:560px;padding:40px 24px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center;overflow-y:auto}
+.welcome-art{width:200px;height:230px;border-radius:999px 999px 10px 10px;background:var(--sage);display:grid;place-items:end center;overflow:hidden;border:6px solid var(--paper);margin-bottom:6px}
+.welcome-art svg{width:86%;height:auto;color:var(--bark)}
+.welcome h2{font-size:2.1rem}
+.welcome>.hand{font-size:2rem;transform:rotate(-4deg)}
+.welcome .lead{font-size:1.0625rem;max-width:40ch}
+.steps{list-style:none;counter-reset:s;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:12px 16px}
+.steps li::before{content:counter(s);flex:0 0 30px;height:30px;border-radius:50%;background:var(--blush);color:var(--bark);font-family:var(--serif);display:grid;place-items:center}
+.welcome-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 
 /* Beet-Ansicht */
 #beet-view{display:flex;flex-direction:column;min-height:0;flex:1}
-.beet-toolbar{display:flex;align-items:center;gap:12px 16px;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--paper2);flex-wrap:wrap}
-.bt-title{display:flex;align-items:baseline;gap:10px;min-width:0}
+.beet-toolbar{display:flex;align-items:center;gap:12px 16px;padding:12px 24px;border-bottom:1.5px solid var(--rule);background:var(--oat);flex-wrap:wrap}
+.bt-title{display:flex;align-items:baseline;gap:12px;min-width:0}
 .bt-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtabs{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .mtabs::-webkit-scrollbar{display:none}
-.mtab{position:relative;background:none;border:0;border-radius:6px;padding:6px 9px;font-size:var(--fs-s);font-weight:600;color:var(--ink2);flex-shrink:0}
-.mtab:hover{background:var(--paper3);color:var(--ink)}
-.mtab.active{background:var(--green);color:#fff}
-.mtab.now:not(.active){box-shadow:inset 0 -2px 0 var(--amber);color:var(--ink)}
-.mtab .dot{position:absolute;top:3px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--green)}
-.mtab.active .dot{background:#fff}
-.play-btn.playing{background:var(--amber);border-color:var(--amber);color:#fff}
+.mtab{position:relative;background:none;border:0;border-radius:999px;padding:6px 10px;font-size:var(--fs-s);font-weight:600;color:var(--ink);flex-shrink:0}
+.mtab:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mtab.active{background:var(--olive-ink);color:#fff;box-shadow:none}
+.mtab.now:not(.active){box-shadow:inset 0 0 0 1.5px var(--terra)}
+.mtab .dot{position:absolute;top:2px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--terra)}
+.mtab.active .dot{background:var(--blush)}
+.play-btn.playing{background:var(--terra-ink);color:#fff;box-shadow:none}
 
 .beet-body{flex:1;display:flex;min-height:0}
 .canvas-col{flex:1;display:flex;flex-direction:column;min-width:0}
-.canvas-area{flex:1;overflow:auto;padding:28px;
-  background:linear-gradient(rgba(180,160,100,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(180,160,100,.16) 1px,transparent 1px),var(--paper);
-  background-size:40px 40px,40px 40px}
-/* Das Beet sieht aus wie ein echtes Hochbeet: Holzrahmen + Erde */
-.canvas-wrap{position:relative;display:inline-block;box-sizing:content-box;border:8px solid var(--wood);border-radius:6px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 1px #6e522f,var(--shadow);
-  background-color:var(--bed);background-image:radial-gradient(rgba(90,60,20,.12) 1px,transparent 1.3px);background-size:7px 7px;user-select:none}
+.canvas-area{flex:1;overflow:auto;padding:32px;background:var(--oat);
+  background-image:radial-gradient(rgba(47,42,36,.12) 1px,transparent 1.2px);background-size:24px 24px}
+/* Das Beet: Holzrahmen + Erde */
+.canvas-wrap{position:relative;display:inline-block;box-sizing:content-box;border:9px solid var(--wood);border-radius:10px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 0 0 1.5px var(--bark);
+  background-color:var(--bed);background-image:radial-gradient(rgba(70,45,20,.13) 1px,transparent 1.3px);background-size:7px 7px;user-select:none}
 .canvas-wrap.brush .grid-cells{cursor:copy}
 .grid-svg{position:absolute;inset:0;pointer-events:none;z-index:1}
 .grid-cells{position:relative;z-index:2;cursor:crosshair}
-.cell-hover{position:absolute;pointer-events:none;border:2px dashed var(--green);background:rgba(63,122,74,.16);border-radius:4px;z-index:6;display:none}
-.cell-hover.blocked{border-color:var(--red);background:rgba(168,58,58,.16)}
+.cell-hover{position:absolute;pointer-events:none;border:2px dashed var(--olive-ink);background:rgba(95,103,80,.16);border-radius:6px;z-index:6;display:none}
+.cell-hover.blocked{border-color:var(--terra-ink);background:rgba(165,95,67,.18)}
 
 /* Pflanz-Kacheln */
-.ptile{position:absolute;border-radius:6px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;overflow:hidden;touch-action:none;
-  box-shadow:0 1px 4px rgba(0,0,0,.2),inset 0 0 0 1px rgba(0,0,0,.08);transition:box-shadow .15s,background-color .35s}
-.ptile:hover{box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 0 0 2px rgba(0,0,0,.25)}
-.ptile:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
-.ptile.dragging{cursor:grabbing;z-index:20;opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ptile{position:absolute;border-radius:8px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;overflow:hidden;touch-action:none;
+  box-shadow:inset 0 0 0 1.5px rgba(47,42,36,.22);transition:box-shadow .15s,background-color .35s}
+.ptile:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.ptile:focus-visible{outline:3px solid var(--terra-ink);outline-offset:1px}
+.ptile.dragging{cursor:grabbing;z-index:20;opacity:.9;box-shadow:inset 0 0 0 2px var(--ink),0 8px 20px rgba(46,33,27,.25)}
 .ptile-emoji{line-height:1;pointer-events:none;transition:font-size .35s}
-.ptile-label{font-size:var(--fs-xs);font-weight:700;color:rgba(0,0,0,.72);max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-.ptile-task{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;line-height:1;background:rgba(255,255,255,.9);pointer-events:none}
+.ptile-label{font-size:var(--fs-xs);font-weight:700;color:var(--bark);max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.ptile-task{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:10px;line-height:1;background:var(--paper);pointer-events:none}
 .ptile-task.t-saen{box-shadow:0 0 0 1.5px var(--t-saen)}
 .ptile-task.t-pflanzen{box-shadow:0 0 0 1.5px var(--t-pflanzen)}
 .ptile-task.t-pflege{box-shadow:0 0 0 1.5px var(--t-pflege)}
 .ptile-task.t-ernte{box-shadow:0 0 0 1.5px var(--t-ernte)}
-.ptile-count{position:absolute;bottom:2px;left:4px;font-size:var(--fs-xs);font-weight:700;color:rgba(0,0,0,.65);pointer-events:none}
+.ptile-count{position:absolute;bottom:2px;left:5px;font-size:var(--fs-xs);font-weight:700;color:rgba(46,33,27,.7);pointer-events:none}
 .ptile-resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
-.ptile-resize::after{content:'';position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid rgba(0,0,0,.45);border-bottom:2px solid rgba(0,0,0,.45)}
+.ptile-resize::after{content:'';position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid rgba(46,33,27,.5);border-bottom:2px solid rgba(46,33,27,.5)}
 
-#drag-ghost{position:fixed;pointer-events:none;z-index:1000;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;font-size:1.25rem}
+#drag-ghost{position:fixed;pointer-events:none;z-index:1000;border-radius:8px;box-shadow:inset 0 0 0 2px var(--ink),0 8px 24px rgba(46,33,27,.3);display:none;align-items:center;justify-content:center;font-size:1.25rem}
 
-.status-bar{display:flex;align-items:center;gap:16px;padding:8px 20px;border-top:1px solid var(--border);background:var(--paper2);font-size:var(--fs-s);min-height:40px}
+.status-bar{display:flex;align-items:center;gap:16px;padding:9px 24px;border-top:1.5px solid var(--rule);background:var(--oat);font-size:var(--fs-s);min-height:42px}
 .status-line{flex:1;min-width:0}
-.legend{display:flex;gap:10px;color:var(--ink2);white-space:nowrap}
+.legend{display:flex;gap:12px;color:var(--ink-soft);white-space:nowrap}
 
 /* Pflanzen-Palette rechts */
-.palette{width:230px;border-left:1px solid var(--border);background:var(--paper2);display:flex;flex-direction:column;min-height:0}
-.palette-head{padding:12px 14px 4px}
-.palette-list{flex:1;overflow-y:auto;padding:0 8px 8px}
-.palette-list h4{font-family:'DM Sans',sans-serif;font-size:var(--fs-s);font-weight:600;color:var(--ink2);padding:10px 6px 4px}
-.pal-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;margin-bottom:4px;cursor:grab;touch-action:pan-y}
-.pal-item:hover{border-color:var(--green)}
-.pal-item.selected{border-color:var(--green);background:var(--green-l);box-shadow:inset 0 0 0 1px var(--green)}
-.pal-emoji{font-size:1.25rem;line-height:1}
+.palette{width:240px;border-left:1.5px solid var(--rule);background:var(--oat2);display:flex;flex-direction:column;min-height:0}
+.palette-head{padding:16px 16px 4px}
+.palette-head h3{font-size:1.125rem}
+.palette-list{flex:1;overflow-y:auto;padding:0 10px 10px}
+.palette-list h4{font-family:var(--hand);font-size:1.35rem;font-weight:400;color:var(--terra-ink);padding:12px 6px 4px;line-height:1}
+.pal-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--paper);border:0;box-shadow:inset 0 0 0 1.5px var(--rule);border-radius:999px;padding:6px 12px 6px 8px;margin-bottom:5px;cursor:grab;touch-action:pan-y;transition:box-shadow .15s,background .15s}
+.pal-item:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pal-item.selected{background:var(--olive-ink);color:#fff;box-shadow:none}
+.pal-emoji{font-size:1.2rem;line-height:1;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
 .pal-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-s);font-weight:600}
-.swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.palette-foot{padding:8px;border-top:1px solid var(--border)}
+.swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(47,42,36,.2)}
+.palette-foot{padding:10px;border-top:1.5px solid var(--rule)}
 .palette-foot .btn{width:100%}
 
 /* ── SEITEN (Pflanzen, Aufgaben) ───────────────────────────── */
-.page{height:100%;overflow-y:auto;padding:24px clamp(16px,4vw,40px) 40px}
-.page-inner{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.page{height:100%;overflow-y:auto;padding:32px clamp(20px,4vw,40px) 48px}
+.page-inner{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.page-head p{margin-top:4px}
+.page-head h2{font-size:2.1rem}
+.page-head p{margin-top:6px;max-width:52ch}
 .filter-bar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
-.filter-bar label{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--ink2)}
-.field{padding:7px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--paper);font-size:var(--fs-s)}
-.field:focus{outline:none;border-color:var(--green)}
-input[type=search].field{min-width:200px}
-.field.is-active{border-color:var(--green);background:var(--green-l)}
-.count{margin-left:auto;font-size:var(--fs-s);color:var(--ink2)}
-.key{display:flex;gap:14px;font-size:var(--fs-s);color:var(--ink2)}
-.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.empty-msg{text-align:center;padding:48px 20px;color:var(--ink2);display:flex;flex-direction:column;gap:12px;align-items:center}
+.filter-bar label{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);color:var(--ink-soft)}
+.field{padding:7px 14px;border:1.5px solid var(--rule-strong);border-radius:999px;background:var(--paper);font-size:var(--fs-s)}
+.field:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(110,119,92,.25)}
+input[type=search].field{min-width:220px}
+.field.is-active{border-color:var(--olive-ink);background:#E4E9DD}
+.count{margin-left:auto;font-size:var(--fs-s);color:var(--ink-soft)}
+.key{display:flex;gap:16px;font-size:var(--fs-s);color:var(--ink-soft)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.empty-msg{text-align:center;padding:56px 20px;color:var(--ink-soft);display:flex;flex-direction:column;gap:12px;align-items:center}
 .empty-msg .e{font-size:2.5rem;line-height:1}
 
-.pflanzen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.pfl-card{background:var(--paper2);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .15s}
-.pfl-card:hover{border-color:var(--green);transform:translateY(-1px)}
-.pfl-card-top{display:flex;gap:10px;align-items:center}
+.pflanzen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.pfl-card{background:var(--paper);border:1.5px solid var(--rule);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.pfl-card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.pfl-card-top{display:flex;gap:12px;align-items:center}
 .pfl-card-top>div{flex:1;min-width:0}
-.pfl-emoji{font-size:2rem;line-height:1}
-.pfl-name{font-family:'Fraunces',serif;font-weight:700}
-.months,.mlabels{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
-.m{height:12px;border-radius:2px;background:var(--paper3)}
-.m.a{background:var(--green)}.m.e{background:var(--amber)}
-.m.ae{background:linear-gradient(135deg,var(--green) 50%,var(--amber) 50%)}
-.m.cur{outline:1.5px solid var(--ink);outline-offset:1px}
-.mlabels{font-size:var(--fs-xs);color:var(--ink2);text-align:center;margin-top:2px}
-.pfl-pflege{font-size:var(--fs-s);color:var(--ink2);border-top:1px solid var(--border);padding-top:8px}
+/* Bogenform wie die Baum-Porträts der Website */
+.pfl-emoji{font-size:1.6rem;line-height:1;width:48px;height:58px;border-radius:999px 999px 8px 8px;display:grid;place-items:center;flex-shrink:0}
+.pfl-name{font-family:var(--serif);font-size:1.0625rem}
+.months,.mlabels{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.m{height:10px;border-radius:999px;background:var(--oat2)}
+.m.a{background:var(--olive)}.m.e{background:var(--terra)}
+.m.ae{background:linear-gradient(90deg,var(--olive) 50%,var(--terra) 50%)}
+.m.cur{outline:1.5px solid var(--ink);outline-offset:1.5px}
+.mlabels{font-size:var(--fs-xs);color:var(--ink-soft);text-align:center;margin-top:3px}
+.pfl-pflege{font-size:var(--fs-s);color:var(--ink-soft);border-top:1.5px solid var(--rule);padding-top:10px}
 
-details.import{background:var(--paper2);border:1.5px solid var(--border);border-radius:var(--r)}
-details.import>summary{padding:10px 14px;cursor:pointer;font-size:var(--fs-s);font-weight:600;color:var(--ink2)}
-.import-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
-.import-body textarea{width:100%;min-height:110px;resize:vertical;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:monospace;font-size:var(--fs-s);background:var(--paper)}
+details.import{background:var(--paper);border:1.5px solid var(--rule);border-radius:16px}
+details.import>summary{padding:12px 16px;cursor:pointer;font-size:var(--fs-s);font-weight:600;color:var(--ink-soft)}
+.import-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px}
+.import-body textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border:1.5px solid var(--rule-strong);border-radius:10px;font-family:ui-monospace,monospace;font-size:var(--fs-s);background:var(--oat)}
 .import-body .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.import-err{color:var(--red);font-size:var(--fs-s)}
+.import-err{color:var(--terra-ink);font-size:var(--fs-s)}
 
 /* Aufgaben */
-.kal-month{background:var(--paper2);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden}
-.kal-month.now{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
-.kal-mhead{padding:10px 16px;background:var(--paper3);display:flex;align-items:center;gap:10px}
-.pill{font-family:'DM Sans',sans-serif;font-size:var(--fs-xs);font-weight:700;background:var(--amber);color:#fff;border-radius:20px;padding:2px 8px}
-.kal-entry{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;border:0;border-top:1px solid var(--border);background:none;text-align:left}
-.kal-entry:hover{background:var(--paper)}
+.kal-month{background:var(--paper);border:1.5px solid var(--rule);border-radius:16px;overflow:hidden}
+.kal-month.now{border-color:var(--terra)}
+.kal-mhead{padding:12px 18px;display:flex;align-items:baseline;gap:12px;font-size:1.125rem}
+.kal-mhead .hand{font-size:1.35rem;transform:rotate(-3deg);display:inline-block}
+.kal-entry{display:flex;align-items:center;gap:14px;width:100%;padding:11px 18px;border:0;border-top:1.5px solid var(--rule);background:none;text-align:left}
+.kal-entry:hover{background:var(--oat)}
 .kal-emoji{font-size:1.25rem;width:28px;text-align:center}
 .kal-info{flex:1;min-width:0}
 .kal-info strong{display:block;font-weight:600}
-.kal-info span{font-size:var(--fs-s);color:var(--ink2)}
-.tag{font-size:var(--fs-xs);font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
-.tag.t-saen{background:#e0f0e3;color:var(--t-saen)}
-.tag.t-pflanzen{background:#e3ebf7;color:var(--t-pflanzen)}
-.tag.t-pflege{background:#ececec;color:#444}
-.tag.t-ernte{background:#f5ede0;color:var(--t-ernte)}
-details.past>summary{cursor:pointer;color:var(--ink2);font-size:var(--fs-s);padding:6px 0}
+.kal-info span{font-size:var(--fs-s);color:var(--ink-soft)}
+.tag{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.tag.t-saen{background:#E4E9DD;color:var(--olive-ink)}
+.tag.t-pflanzen{background:#DDE6EF;color:#2F3D4D}
+.tag.t-pflege{background:var(--oat2);color:var(--ink-soft)}
+.tag.t-ernte{background:#F4DED4;color:var(--terra-ink)}
+details.past>summary{cursor:pointer;color:var(--ink-soft);font-size:var(--fs-s);padding:6px 0}
 details.past[open]{display:flex;flex-direction:column;gap:12px}
 
 /* ── MODALS ────────────────────────────────────────────────── */
-.overlay{display:none;position:fixed;inset:0;background:rgba(20,10,0,.5);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(46,33,27,.45);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:16px}
 .overlay.open{display:flex}
-.modal{background:var(--paper);border-radius:14px;padding:24px;width:100%;max-width:500px;max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 24px 72px rgba(0,0,0,.3);animation:pop .2s ease-out}
+.modal{background:var(--oat);border-radius:20px;padding:28px;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 24px 64px rgba(46,33,27,.3);animation:pop .2s ease-out}
 @keyframes pop{from{transform:scale(.96) translateY(10px);opacity:0}to{transform:none;opacity:1}}
-.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
-.modal-head p{margin-top:2px}
-.modal-close{background:none;border:0;font-size:1.375rem;line-height:1;padding:2px 8px;border-radius:6px;color:var(--ink2)}
-.modal-close:hover{background:var(--paper3)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.modal-head p{margin-top:4px}
+.modal-close{background:none;border:0;font-size:1.375rem;line-height:1;width:34px;height:34px;border-radius:50%;color:var(--ink)}
+.modal-close:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .fg{margin-bottom:14px;min-width:0}
-.fg>label,.fg-label{display:block;font-size:var(--fs-s);font-weight:600;color:var(--ink2);margin-bottom:4px}
-.fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;background:var(--paper2)}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(63,122,74,.15)}
+.fg>label,.fg-label{display:block;font-size:var(--fs-s);font-weight:600;color:var(--ink);margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 14px;border:1.5px solid var(--rule-strong);border-radius:10px;background:var(--paper)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--olive);box-shadow:0 0 0 3px rgba(110,119,92,.25)}
 .fg textarea{resize:vertical}
-.emoji-input{font-size:1.25rem;text-align:center;padding:5px 8px!important}
-[aria-invalid="true"]{border-color:var(--red)!important}
-.err{color:var(--red);font-size:var(--fs-s);margin-top:4px}
-.help{font-size:var(--fs-s);color:var(--ink2);margin-top:4px}
+.emoji-input{font-size:1.25rem;text-align:center;padding:6px 8px!important}
+[aria-invalid="true"]{border-color:var(--terra-ink)!important}
+.err{color:var(--terra-ink);font-size:var(--fs-s);margin-top:4px}
+.help{font-size:var(--fs-s);color:var(--ink-soft);margin-top:4px}
 .fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fg-row.name-row{grid-template-columns:1fr 84px}
-.modal-acts{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:20px}
+.modal-acts{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:22px}
 .mpicker{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-.mpick{padding:6px 0;border-radius:6px;border:1.5px solid var(--border);background:var(--paper2);font-size:var(--fs-xs);font-weight:700;color:var(--ink2)}
-.mpick[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-#mper .mpick[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+.mpick{padding:6px 0;border-radius:999px;border:0;box-shadow:inset 0 0 0 1.5px var(--rule);background:var(--paper);font-size:var(--fs-xs);font-weight:700;color:var(--ink-soft)}
+.mpick:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mpick[aria-pressed="true"]{background:var(--olive-ink);color:#fff;box-shadow:none}
+#mper .mpick[aria-pressed="true"]{background:var(--terra-ink)}
 .color-row{display:flex;gap:6px;flex-wrap:wrap}
-.cswatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;transition:transform .15s}
+.cswatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(47,42,36,.15);transition:transform .15s}
 .cswatch[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.15)}
 .seg{display:flex;gap:6px}
-.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border:1.5px solid var(--border);border-radius:8px;background:var(--paper2);font-size:var(--fs-s);font-weight:600;cursor:pointer;position:relative}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;box-shadow:inset 0 0 0 1.5px var(--rule);border-radius:999px;background:var(--paper);font-size:var(--fs-s);font-weight:600;cursor:pointer;position:relative}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label:has(input:checked){background:var(--green-l);border-color:var(--green);color:var(--green-d)}
-.seg label:has(input:focus-visible){outline:2px solid var(--amber);outline-offset:2px}
-.plan{background:var(--green-l);border:1px solid #b9d7bf;border-radius:8px;padding:10px 12px;font-size:var(--fs-s);color:#24492b;line-height:1.6}
-.plan.bad{background:#fdeaea;border-color:#f0b8b8;color:#7a2020}
+.seg label:has(input:checked){background:var(--olive-ink);color:#fff;box-shadow:none}
+.seg label:has(input:focus-visible){outline:2px solid var(--terra-ink);outline-offset:3px}
+.plan{background:#E4E9DD;border-radius:12px;padding:12px 14px;font-size:var(--fs-s);color:var(--olive-ink);line-height:1.65}
+.plan.bad{background:#F6E1DD;color:var(--terra-ink)}
 
 /* TOAST */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--soil);color:var(--paper2);padding:10px 10px 10px 16px;border-radius:10px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;font-size:var(--fs-s);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:300;max-width:calc(100vw - 32px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--bark);color:var(--oat);padding:10px 10px 10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(46,33,27,.3);display:flex;gap:8px;align-items:center;font-size:var(--fs-s);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:300;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{background:none;border:0;color:var(--amber2);font-weight:700;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.toast button{background:none;border:0;color:var(--blush);font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
 .toast button:hover{background:rgba(255,255,255,.1)}
 
 /* RESPONSIVE */
 @media (max-width:860px){
-  header{gap:10px;padding:0 12px}
-  .nav-btn{padding:8px 10px}
+  header{gap:12px;padding:0 14px}
+  .brand .hand{display:none}
+  .nav-btn{padding:8px 12px}
   #panel-beete.active{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-  .beet-sidebar{flex-direction:row;align-items:center}
-  .sidebar-head{border-bottom:0;padding:8px 10px}
+  .beet-sidebar{flex-direction:row;align-items:center;border-right:0;border-bottom:1.5px solid var(--rule)}
+  .sidebar-head{padding:8px 10px}
   .sidebar-head h2{display:none}
   .beet-list{display:flex;overflow-x:auto;padding:6px;gap:4px}
   .bli{flex-shrink:0;margin:0}
   .bli-meta{display:none}
   .mtabs{margin-left:0;width:100%}
   .beet-body{flex-direction:column}
-  .palette{width:auto;border-left:0;border-top:1px solid var(--border);max-height:40%}
+  .palette{width:auto;border-left:0;border-top:1.5px solid var(--rule);max-height:40%}
   .legend{display:none}
   .canvas-area{padding:16px}
   .mpicker{grid-template-columns:repeat(6,1fr)}
+  .page-head h2,.welcome h2{font-size:1.75rem}
 }
 @media (max-width:520px){
-  .brand em{display:none}
   .save-ind{font-size:var(--fs-xs)}
   .fg-row{grid-template-columns:1fr}
   .fg-row.name-row{grid-template-columns:1fr 72px}
@@ -289,7 +306,7 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
 <body>
 <div id="app">
   <header>
-    <button class="brand" onclick="showPanel('beete')" title="Zur Startseite">Garten<em>planer</em> 🌿</button>
+    <button class="brand" onclick="showPanel('beete')" title="Zur Startseite">Gartenplaner <span class="hand">Beet für Beet</span></button>
     <nav aria-label="Hauptnavigation">
       <button class="nav-btn" id="nav-beete" onclick="showPanel('beete')">Beete</button>
       <button class="nav-btn" id="nav-pflanzen" onclick="showPanel('pflanzen')">Pflanzen</button>
@@ -318,9 +335,20 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
       <div class="beet-main">
         <!-- Startseite: wer wir sind, was das Tool tut, Beispiel, Aufforderung -->
         <div class="welcome" id="beet-empty">
-          <div class="welcome-icon">🌱</div>
+          <div class="welcome-art" aria-hidden="true">
+            <!-- gezeichnetes Hochbeet mit Setzlingen -->
+            <svg viewBox="0 0 200 170" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 118 L178 116 L172 162 L28 163 Z" fill="#F2EDE2"/>
+              <path d="M26 134 L175 132 M27 149 L173 148"/>
+              <path d="M24 118 C60 110 140 110 177 116" />
+              <path d="M58 113 C57 95 58 82 60 70"/><path d="M60 84 C48 80 41 72 40 62 C52 63 59 71 60 84Z" fill="#E7B9B2"/><path d="M60 76 C70 70 78 60 79 52 C68 53 61 62 60 76Z" fill="#E7B9B2"/>
+              <path d="M100 112 C100 90 101 70 103 48"/><path d="M102 70 C86 66 79 54 80 42 C94 45 101 56 102 70Z" fill="#F2EDE2"/><path d="M103 60 C116 55 124 44 124 33 C111 35 104 46 103 60Z" fill="#F2EDE2"/><circle cx="103" cy="44" r="7" fill="#C47A5C"/>
+              <path d="M142 113 C142 100 143 92 145 84"/><path d="M144 96 C133 94 128 87 128 79 C138 80 143 87 144 96Z" fill="#E7B9B2"/><path d="M145 90 C154 86 159 79 159 72 C150 73 146 80 145 90Z" fill="#E7B9B2"/>
+            </svg>
+          </div>
+          <span class="hand">hallo!</span>
           <h2>Plane dein Beet – Monat für Monat</h2>
-          <p class="muted">Der Gartenplaner zeigt, was wann wo wächst, und macht daraus automatisch deine Garten-Aufgaben.</p>
+          <p class="muted lead">Der Gartenplaner zeigt, was wann wo wächst, und macht daraus automatisch deine Garten-Aufgaben.</p>
           <ol class="steps">
             <li><span><strong>Beet anlegen</strong> – Breite und Tiefe in cm</span></li>
             <li><span><strong>Pflanzen ins Beet ziehen</strong> – Aussaat und Ernte werden vorgeschlagen</span></li>
@@ -375,6 +403,7 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
       <div class="page"><div class="page-inner">
         <div class="page-head">
           <div>
+            <span class="hand">was bei uns wächst</span>
             <h2>Pflanzen</h2>
             <p class="muted small">Deine Pflanzen mit Aussaat- und Erntezeiten. Karte anklicken zum Bearbeiten.</p>
           </div>
@@ -388,7 +417,7 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
           <button class="btn btn-ghost btn-sm" id="filter-reset" onclick="clearPflFilter()" hidden>Filter zurücksetzen</button>
           <span class="count" id="pfl-count"></span>
         </div>
-        <div class="key"><span><i style="background:var(--green)"></i>Aussaat</span><span><i style="background:var(--amber)"></i>Ernte</span><span><i style="outline:1.5px solid var(--ink);background:var(--paper3)"></i>aktueller Monat</span></div>
+        <div class="key"><span><i style="background:var(--olive)"></i>Aussaat</span><span><i style="background:var(--terra)"></i>Ernte</span><span><i style="outline:1.5px solid var(--ink);outline-offset:1px;background:var(--oat2)"></i>aktueller Monat</span></div>
 
         <div class="pflanzen-grid" id="pflanzen-grid"></div>
         <div class="empty-msg" id="pflanzen-empty" hidden></div>
@@ -412,6 +441,7 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
       <div class="page"><div class="page-inner">
         <div class="page-head">
           <div>
+            <span class="hand">was steht an?</span>
             <h2>Aufgaben</h2>
             <p class="muted small">Automatisch aus deinen Beeten erstellt. Eintrag anklicken, um das Beet im Monat zu öffnen.</p>
           </div>
@@ -511,7 +541,10 @@ details.past[open]{display:flex;flex-direction:column;gap:12px}
 const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const ML=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const CPIX=32; // px pro 10-cm-Feld
-const COLORS=['#7cb87e','#e8b460','#e07070','#70a8e0','#b870d8','#d4c060','#60d4c0','#c0d460','#e07090','#8890e0'];
+// Gedeckte Palette passend zu Salbei/Terrakotta/Himmel/Blush
+const COLORS=['#A7B59C','#E3C27A','#D99A7E','#B7C6D6','#C8B3D6','#E7B9B2','#9FC2B4','#C9CF8E','#E0A3A0','#A9B3D9'];
+// Alte, knallige Farben gespeicherter Pflanzen werden beim Anzeigen auf die neue Palette abgebildet
+const LEGACY_COLORS=['#7cb87e','#e8b460','#e07070','#70a8e0','#b870d8','#d4c060','#60d4c0','#c0d460','#e07090','#8890e0'];
 const TASKS={
   'Säen':    {icon:'🌱',cls:'t-saen'},
   'Pflanzen':{icon:'🪴',cls:'t-pflanzen'},
@@ -534,7 +567,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:COLORS[0];
+const safeColor=c=>{
+  if(!/^#[0-9a-f]{6}$/i.test(c||'')) return COLORS[0];
+  const i=LEGACY_COLORS.indexOf(c.toLowerCase());
+  return i>=0?COLORS[i]:c;
+};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pflById=id=>S.pflanzen.find(p=>p.id===id);
 const activeBeet=()=>S.beete.find(b=>b.id===activeBeetId);
@@ -883,10 +920,10 @@ function renderCanvas(b,month){
   wrap.classList.toggle('brush',!!brushPflId);
 
   let svg=`<svg class="grid-svg" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
-  for(let c=0;c<=cols;c++){const t=c%10===0;svg+=`<line x1="${c*CPIX}" y1="0" x2="${c*CPIX}" y2="${H}" stroke="rgba(110,80,40,${t?.4:.14})" stroke-width="${t?1.5:1}"/>`}
-  for(let r=0;r<=rows;r++){const t=r%10===0;svg+=`<line x1="0" y1="${r*CPIX}" x2="${W}" y2="${r*CPIX}" stroke="rgba(110,80,40,${t?.4:.14})" stroke-width="${t?1.5:1}"/>`}
-  for(let c=5;c<cols;c+=5)svg+=`<text x="${c*CPIX+2}" y="9" font-size="7" fill="rgba(80,55,25,.55)" font-family="DM Sans">${c*10}</text>`;
-  for(let r=5;r<rows;r+=5)svg+=`<text x="2" y="${r*CPIX-2}" font-size="7" fill="rgba(80,55,25,.55)" font-family="DM Sans">${r*10}</text>`;
+  for(let c=0;c<=cols;c++){const t=c%10===0;svg+=`<line x1="${c*CPIX}" y1="0" x2="${c*CPIX}" y2="${H}" stroke="rgba(46,33,27,${t?.35:.12})" stroke-width="${t?1.5:1}"/>`}
+  for(let r=0;r<=rows;r++){const t=r%10===0;svg+=`<line x1="0" y1="${r*CPIX}" x2="${W}" y2="${r*CPIX}" stroke="rgba(46,33,27,${t?.35:.12})" stroke-width="${t?1.5:1}"/>`}
+  for(let c=5;c<cols;c+=5)svg+=`<text x="${c*CPIX+2}" y="9" font-size="7" fill="rgba(46,33,27,.5)" font-family="Karla">${c*10}</text>`;
+  for(let r=5;r<rows;r+=5)svg+=`<text x="2" y="${r*CPIX-2}" font-size="7" fill="rgba(46,33,27,.5)" font-family="Karla">${r*10}</text>`;
   svg+='</svg>';
   wrap.querySelector('.grid-svg')?.remove();
   wrap.insertAdjacentHTML('afterbegin',svg);
@@ -1074,7 +1111,7 @@ function showTileStatus(pl){
 function renderPalette(){
   const now=[],rest=[];
   S.pflanzen.forEach(p=>((p.anbauMonate||[]).includes(activeMonth)?now:rest).push(p));
-  const item=p=>`<button class="pal-item${brushPflId===p.id?' selected':''}" data-pfl="${p.id}" aria-pressed="${brushPflId===p.id}" title="Ins Beet ziehen oder antippen"><span class="pal-emoji">${esc(p.emoji||'🌱')}</span><span class="pal-name">${esc(p.name)}</span><span class="swatch" style="background:${safeColor(p.color)}"></span></button>`;
+  const item=p=>`<button class="pal-item${brushPflId===p.id?' selected':''}" data-pfl="${p.id}" aria-pressed="${brushPflId===p.id}" title="Ins Beet ziehen oder antippen"><span class="pal-emoji" style="background:${safeColor(p.color)}66">${esc(p.emoji||'🌱')}</span><span class="pal-name">${esc(p.name)}</span><span class="swatch" style="background:${safeColor(p.color)}"></span></button>`;
   $('palette-list').innerHTML=
     (now.length?`<h4>Aussaat im ${ML[activeMonth]}</h4>${now.map(item).join('')}`:'')+
     (rest.length?`<h4>${now.length?'Weitere Pflanzen':'Alle Pflanzen'}</h4>${rest.map(item).join('')}`:'')+
@@ -1361,7 +1398,7 @@ function renderPflanzen(){
     return `<article class="pfl-card" tabindex="0" role="button" aria-label="${esc(p.name)} bearbeiten"
         onclick="openPflanzeModal('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPflanzeModal('${p.id}')}">
       <div class="pfl-card-top">
-        <span class="pfl-emoji">${esc(p.emoji||'🌱')}</span>
+        <span class="pfl-emoji" style="background:${safeColor(p.color)}88">${esc(p.emoji||'🌱')}</span>
         <div>
           <div class="pfl-name">${esc(p.name)}</div>
           <div class="muted small">${esc(p.typ)} · ${plural(z,'Feld','Felder')} · ${p.pflanzenProQm||1} pro Feld${n?` · ${n}× gepflanzt`:''}</div>
@@ -1413,7 +1450,7 @@ function renderKalender(){
   em.hidden=true;
   const byM={};list.forEach(a=>(byM[a.month]||=[]).push(a));
   const block=m=>`<section class="kal-month${+m===NOW_M?' now':''}">
-    <h3 class="kal-mhead">${ML[m]} ${YEAR}${+m===NOW_M?'<span class="pill">Dieser Monat</span>':''}</h3>
+    <h3 class="kal-mhead">${ML[m]} ${YEAR}${+m===NOW_M?'<span class="hand">dieser Monat!</span>':''}</h3>
     ${byM[m].sort((a,b)=>TASK_ORDER[a.aufgabe]-TASK_ORDER[b.aufgabe]).map(a=>`
       <button class="kal-entry" onclick="gotoBeet('${a.beetId}',${a.month})">
         <span class="kal-emoji">${esc(a.emoji)}</span>
